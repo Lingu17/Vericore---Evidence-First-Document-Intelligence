@@ -62,7 +62,7 @@ Ask a chatbot about your HR policy and it will answer confidently, even when the
 4. Ask *"What is the employee stock option vesting schedule?"* Neither policy covers it, so the answer is an explicit refusal.
 5. Open **Evaluations** and run the same three questions; inspect responses, expected criteria, sources and metrics.
 
-The fixtures live in [`backend/sample_documents`](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/tree/codex/evidence-policy-demo/backend/sample_documents). The demo does not inject prewritten answers or synthetic search results.
+The fixtures live in [`backend/sample_documents`](backend/sample_documents). The demo does not inject prewritten answers or synthetic search results.
 
 ## Engineering decisions
 
@@ -143,10 +143,10 @@ This is a small regression scenario, not a general accuracy benchmark. Run the s
 
 Prerequisites: **Python 3.11**, **Node.js 22.12 or newer**, Git, and network access for the first embedding-model download.
 
-### 1. Get the deployed source
+### 1. Get the source
 
 ```bash
-git clone --branch codex/evidence-policy-demo https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence.git
+git clone https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence.git
 cd Vericore---Evidence-First-Document-Intelligence
 ```
 

@@ -5,22 +5,26 @@ __pycache__/
 venv/
 .pytest_cache/
 
-# Runtime data (vector store, uploads, logs)
-chroma_db/
-backend/chroma_db/
+# Runtime data (vector stores, uploads, accounts, logs)
+**/chroma_db/
+**/test_chroma/
+**/demo_chroma/
+**/test_onnx_chroma/
+**/test_accounts_chroma/
+**/accounts.sqlite3
 backend/uploads/
+backend/static/
+evaluation-result.json
 *.log
 
 # Frontend
-frontend/node_modules/
-frontend/dist/
 node_modules/
+frontend/dist/
 
 # Secrets
 .env
 .env.*
 !.env.example
-backend/.env
 
 # OS / editors
 .DS_Store
