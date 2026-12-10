@@ -7,12 +7,14 @@ interface EvidencePanelProps {
   selectedEvidence: SourceEvidence | null;
   onClose: () => void;
   isOpen: boolean;
+  terms?: string[];
 }
 
 export const EvidencePanel: React.FC<EvidencePanelProps> = ({
   selectedEvidence,
   onClose,
   isOpen,
+  terms,
 }) => {
   if (!isOpen) return null;
 
@@ -44,7 +46,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
               <strong className="text-brand-900">Evidence-First Guarantee:</strong> Every cited fact is extracted directly from the page and section below.
             </div>
 
-            <EvidenceCard evidence={selectedEvidence} />
+            <EvidenceCard evidence={selectedEvidence} terms={terms} />
           </div>
         ) : (
           <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-3 select-none">

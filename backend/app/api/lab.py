@@ -170,3 +170,38 @@ async def evaluate(pair: Pair):
     temp.write_text(json.dumps(run, indent=2), encoding="utf-8")
     os.replace(temp, path)
     return run
+
+
+SEARCH_TERM = __import__("re").compile(r"[A-Za-z0-9][A-Za-z0-9'%.-]*")
+
+
+def keyword_search(query: str, limit: int = 20) -> list[dict]:
+    """Literal search across every passage in the workspace, ranked by how many query terms a passage
+    contains (an exact phrase match ranks first). No embeddings and no model call: what you type is what is found."""
+    terms = list(dict.fromkeys(t.lower().strip(".-") for t in SEARCH_TERM.findall(query) if len(t.strip(".-")) > 1))
+    if not terms:
+        raise HTTPException(400, "Type at least one word of two or more characters.")
+    phrase = " ".join(query.lower().split())
+    hits = []
+    for doc in store.get_all_documents():
+        for passage in passages(doc.document_id):
+            text = passage.evidence.lower()
+            found = [t for t in terms if t in text]
+            if not found:
+                continue
+            exact = len(terms) > 1 and phrase in text
+            first = min(text.find(t) for t in found)
+            start = max(0, first - 80)
+            snippet = ("…" if start else "") + passage.evidence[start:start + 260].strip() + ("…" if start + 260 < len(text) else "")
+            hits.append({"score": len(found) / len(terms) + (1 if exact else 0), "matched_terms": found, "exact_phrase": exact,
+                         "snippet": snippet, "source": passage.model_dump()})
+    hits.sort(key=lambda h: (-h["score"], h["source"]["filename"], h["source"]["page"]))
+    return hits[:limit]
+
+
+@router.get("/search")
+def search_documents(q: str, limit: int = 20):
+    if len(q) > 200:
+        raise HTTPException(400, "Search text is limited to 200 characters.")
+    hits = keyword_search(q, max(1, min(limit, 50)))
+    return {"query": q, "total": len(hits), "results": hits}

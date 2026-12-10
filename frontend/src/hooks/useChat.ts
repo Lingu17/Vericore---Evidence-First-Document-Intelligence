@@ -1,9 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { loadConversation, saveConversation } from "../lib/chatTools";
 import { ChatMessage, SourceEvidence } from "../types";
 import { api } from "../services/api";
 
 export function useChat() {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() =>
+    typeof window === "undefined" ? [] : loadConversation(window.localStorage),
+  );
+  // Keep the conversation across reloads in this browser (cleared by "Clear chat" and on sign-out).
+  useEffect(() => saveConversation(window.localStorage, messages), [messages]);
   const [isQuerying, setIsQuerying] = useState<boolean>(false);
   const [queryStep, setQueryStep] = useState<string | null>(null);
   const [selectedEvidence, setSelectedEvidence] =

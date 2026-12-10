@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { filterDocuments } from '../../lib/chatTools';
 import { DocumentItem } from '../../types';
 import { DocumentRow } from './DocumentRow';
-import { Layers, Trash2 } from 'lucide-react';
+import { Layers, Search, Trash2 } from 'lucide-react';
 
 interface DocumentListProps {
   documents: DocumentItem[];
@@ -18,6 +19,9 @@ export const DocumentList: React.FC<DocumentListProps> = ({
   onDeleteDoc,
   onClearAll,
 }) => {
+  const [filter, setFilter] = useState('');
+  const shown = filterDocuments(documents, filter);
+
   if (documents.length === 0) {
     return (
       <div className="py-6 px-3 text-center border border-slate-200 rounded-xl bg-white shadow-card">
@@ -71,9 +75,25 @@ export const DocumentList: React.FC<DocumentListProps> = ({
         </div>
       )}
 
+      {documents.length > 3 && (
+        <label className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-slate-200 rounded-md focus-within:border-brand-400">
+          <Search className="w-3 h-3 text-slate-400" />
+          <input
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder="Filter documents"
+            aria-label="Filter documents by name"
+            className="flex-1 text-xs outline-none bg-transparent"
+          />
+        </label>
+      )}
+      {filter && shown.length === 0 && (
+        <p className="text-[11px] text-slate-500 px-1">No document name matches “{filter}”.</p>
+      )}
+
       {/* Documents items */}
       <div className="space-y-2 max-h-[380px] overflow-y-auto pr-0.5">
-        {documents.map((doc) => (
+        {shown.map((doc) => (
           <DocumentRow
             key={doc.document_id}
             document={doc}

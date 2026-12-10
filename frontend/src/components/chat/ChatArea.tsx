@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { ChatMessage, SourceEvidence } from '../../types';
 import { MessageCard } from './MessageCard';
+import { questionFor } from '../../lib/chatTools';
 import { Bot, Loader2, Sparkles, ShieldCheck, FileCheck, HelpCircle } from 'lucide-react';
 
 interface ChatAreaProps {
@@ -129,10 +130,12 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
 
   return (
     <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2">
-      {messages.map((msg) => (
+      {messages.map((msg, index) => (
         <MessageCard
           key={msg.id}
           message={msg}
+          question={msg.role === 'assistant' && !isQuerying ? questionFor(messages, index) : null}
+          onAskAgain={onAskQuestion}
           onSelectEvidence={onSelectEvidence}
           onAskSuggestion={onAskQuestion}
         />

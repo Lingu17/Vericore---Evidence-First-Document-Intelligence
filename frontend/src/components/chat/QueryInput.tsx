@@ -7,6 +7,8 @@ interface QueryInputProps {
   isLoading: boolean;
   disabled?: boolean;
   placeholder?: string;
+  /** Earlier questions, newest first, for Arrow-Up / Arrow-Down recall. */
+  history?: string[];
 }
 
 export const QueryInput: React.FC<QueryInputProps> = ({
@@ -14,9 +16,25 @@ export const QueryInput: React.FC<QueryInputProps> = ({
   isLoading,
   disabled = false,
   placeholder = 'Ask a question across your indexed documents...',
+  history = [],
 }) => {
   const [query, setQuery] = useState('');
+  const [recallIndex, setRecallIndex] = useState(-1);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // "/" anywhere outside a text field jumps to the ask box.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        textareaRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -30,12 +48,26 @@ export const QueryInput: React.FC<QueryInputProps> = ({
     if (!query.trim() || isLoading || disabled) return;
     onSend(query);
     setQuery('');
+    setRecallIndex(-1);
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
     }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    const recalling = recallIndex >= 0 || query === '';
+    if (e.key === 'ArrowUp' && recalling && history.length && recallIndex < history.length - 1) {
+      e.preventDefault();
+      setRecallIndex(recallIndex + 1);
+      setQuery(history[recallIndex + 1]);
+      return;
+    }
+    if (e.key === 'ArrowDown' && recallIndex >= 0) {
+      e.preventDefault();
+      setRecallIndex(recallIndex - 1);
+      setQuery(recallIndex - 1 >= 0 ? history[recallIndex - 1] : '');
+      return;
+    }
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSubmit();
@@ -48,7 +80,12 @@ export const QueryInput: React.FC<QueryInputProps> = ({
         <textarea
           ref={textareaRef}
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setRecallIndex(-1);
+          }}
+          aria-label="Ask a question"
+          aria-keyshortcuts="/"
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           disabled={disabled || isLoading}
@@ -76,9 +113,14 @@ export const QueryInput: React.FC<QueryInputProps> = ({
       <div className="flex items-center justify-between px-4 pb-2 pt-0.5 text-[11px] text-slate-400 border-t border-slate-100">
         <span className="flex items-center gap-1">
           <CornerDownLeft className="w-3 h-3 opacity-70" />
-          <span>Press <strong className="text-slate-600">Enter</strong> to ask</span>
+          <span>
+            <strong className="text-slate-600">Enter</strong> to ask
+            <span className="hidden sm:inline">
+              {' '}· <strong className="text-slate-600">↑</strong> earlier questions · <strong className="text-slate-600">/</strong> focus
+            </span>
+          </span>
         </span>
-        <span>Evidence-first verification</span>
+        <span className="hidden md:inline">Evidence-first verification</span>
       </div>
     </div>
   );

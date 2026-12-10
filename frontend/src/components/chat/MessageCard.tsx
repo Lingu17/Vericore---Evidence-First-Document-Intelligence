@@ -6,7 +6,11 @@ import { ConfidenceBadge } from "../common/ConfidenceBadge";
 
 import { UnknownQuestionCard } from "./UnknownQuestionCard";
 
-import { FileText, ExternalLink, User, Bot, CheckCircle2 } from "lucide-react";
+import { FileText, ExternalLink, User, Bot, CheckCircle2, RotateCcw } from "lucide-react";
+
+import { CopyButton } from "../common/CopyButton";
+
+import { answerText } from "../../lib/chatTools";
 
 interface MessageCardProps {
   message: ChatMessage;
@@ -14,6 +18,11 @@ interface MessageCardProps {
   onSelectEvidence: (evidence: SourceEvidence) => void;
 
   onAskSuggestion?: (question: string) => void;
+
+  /** The question this answer responds to, for "Ask again". */
+  question?: string | null;
+
+  onAskAgain?: (question: string) => void;
 }
 
 export const MessageCard: React.FC<MessageCardProps> = ({
@@ -22,6 +31,10 @@ export const MessageCard: React.FC<MessageCardProps> = ({
   onSelectEvidence,
 
   onAskSuggestion,
+
+  question,
+
+  onAskAgain,
 }) => {
   if (message.role === "user") {
     return (
@@ -58,7 +71,7 @@ export const MessageCard: React.FC<MessageCardProps> = ({
         <Bot className="w-4.5 h-4.5" />
       </div>
 
-      <div className="flex-1 max-w-3xl space-y-4">
+      <div className="min-w-0 flex-1 max-w-3xl space-y-4">
         {/* Answer Container Card */}
 
         <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-card space-y-4">
@@ -77,7 +90,21 @@ export const MessageCard: React.FC<MessageCardProps> = ({
               </span>
             </div>
 
-            <ConfidenceBadge confidence={message.confidence} />
+            <div className="flex flex-wrap items-center justify-end gap-1">
+              <CopyButton label="Copy answer" text={() => answerText(message)} />
+              {question && onAskAgain && (
+                <button
+                  type="button"
+                  onClick={() => onAskAgain(question)}
+                  title="Ask the same question again, e.g. after uploading a newer document"
+                  className="whitespace-nowrap inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-brand-700 px-2 py-1 rounded-md hover:bg-slate-100 transition-colors"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  Ask again
+                </button>
+              )}
+              <ConfidenceBadge confidence={message.confidence} />
+            </div>
           </div>
 
           {/* Answer text */}
@@ -115,13 +142,13 @@ export const MessageCard: React.FC<MessageCardProps> = ({
             >
               <strong>Potential policy conflict</strong>
               <p className="mt-1">{conflict.explanation}</p>
-              <div className="flex gap-3 mt-2">
+              <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 min-w-0">
                 {[conflict.left_chunk_id, conflict.right_chunk_id].map((id) => {
                   const source = sources.find((s) => s.chunk_id === id);
                   return source ? (
                     <button
                       key={id}
-                      className="underline"
+                      className="underline break-all text-left"
                       onClick={() => onSelectEvidence(source)}
                     >
                       {source.filename}

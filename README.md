@@ -29,9 +29,9 @@
   <a href="#creator">Creator</a>
 </p>
 
-> **Which branch is live?** The public deployment runs the [`codex/evidence-policy-demo`](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/tree/codex/evidence-policy-demo) branch, tracked in [PR #1](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/pull/1). This README describes that version, and the code links below point to it. The free Render service sleeps when idle, so the first load can take up to a minute.
+> **Branches:** `main` contains everything from the deployed [`codex/evidence-policy-demo`](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/tree/codex/evidence-policy-demo) branch plus the workspace tools below. The free Render service sleeps when idle, so the first load can take up to a minute.
 
-![Vericore workspace with answers and original source passages](https://raw.githubusercontent.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/codex/evidence-policy-demo/frontend/public/workspace-preview.png)
+![Vericore workspace with answers and original source passages](https://raw.githubusercontent.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/main/frontend/public/workspace-preview.png)
 
 ---
 
@@ -64,16 +64,35 @@ Ask a chatbot about your HR policy and it will answer confidently, even when the
 
 The fixtures live in [`backend/sample_documents`](backend/sample_documents). The demo does not inject prewritten answers or synthetic search results.
 
+## Everyday workspace tools
+
+Small things that make Vericore pleasant to use every day. None of them weakens the evidence rules: copied and exported answers contain only the statements that passed verification.
+
+| # | Tool | What it does |
+|---|---|---|
+| 1 | **Find in documents** | A third view with exact keyword search across every passage (`GET /api/search`). Passages containing the whole phrase rank first; matches are highlighted and open in the evidence panel. No model call. |
+| 2 | **Conversation kept** | Your questions and verified answers survive a page reload in this browser. *Reset chat* and *Sign out* clear them. |
+| 3 | **Copy answer** | Copies the verified statements with numbered references and a source list, ready for an email or ticket. |
+| 4 | **Export chat** | Downloads the conversation as Markdown: questions, answers, confidence, conflicts and the quoted source passages. |
+| 5 | **Ask again** | Re-runs a question, e.g. after uploading a newer policy version. |
+| 6 | **Question recall** | Arrow-Up / Arrow-Down in the empty ask box cycles through earlier questions. |
+| 7 | **Keyboard shortcuts** | `/` jumps to the ask box, `Esc` closes the evidence panel. |
+| 8 | **Highlighted evidence** | Words from your question are highlighted in the source passage, so you see at a glance why it was cited. |
+| 9 | **Copy citation / passage** | One click copies `File, page N, section "…"` or the quoted passage with its citation. |
+| 10 | **Document filter** | With more than three documents, type to filter the sidebar list by name. |
+
+The helpers live in [`frontend/src/lib/chatTools.ts`](frontend/src/lib/chatTools.ts) with unit tests (`cd frontend && npm test`); the search endpoint is tested in [`backend/tests/test_keyword_search.py`](backend/tests/test_keyword_search.py).
+
 ## Engineering decisions
 
 | Engineering problem | Implementation | Inspect the code |
 | :--- | :--- | :--- |
-| Dense retrieval alone matches topics, not answers | Candidates are scored on cosine similarity plus lexical coverage of the question's content terms, then ranked by a hybrid score. | [Hybrid retrieval](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/codex/evidence-policy-demo/backend/app/services/retriever.py) |
-| A question the documents can't support should never reach the model | A relevance gate passes only when the top match clears the semantic threshold or a grounded candidate clears the lexical override; otherwise the API refuses. | [Gate and confidence](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/codex/evidence-policy-demo/backend/app/services/confidence.py), [chat API](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/codex/evidence-policy-demo/backend/app/api/chat.py) |
-| Generated text can drift from its sources | Claims are matched back to passages conservatively; statements without support are withheld rather than shown. | [Verification](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/codex/evidence-policy-demo/backend/app/services/verification.py) |
-| Two policy versions can silently disagree | Passages are aligned across documents; added, removed and modified text and changed numeric values are reported with both sources. | [Comparison](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/codex/evidence-policy-demo/backend/app/services/comparison.py) |
-| Public users must never see each other's data | Each account gets its own Chroma collection, document registry, evaluation directory, Groq client and answer cache. | [Tenant isolation](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/codex/evidence-policy-demo/backend/app/core/tenant.py), [accounts](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/codex/evidence-policy-demo/backend/app/core/accounts.py) |
-| "It works on my questions" is not evidence | The Evaluation Lab runs real retrieval, generation and verification against literal expected values and saves each run. | [Evaluation API](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/codex/evidence-policy-demo/backend/app/api/lab.py), [CLI client](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/codex/evidence-policy-demo/backend/evaluate.py) |
+| Dense retrieval alone matches topics, not answers | Candidates are scored on cosine similarity plus lexical coverage of the question's content terms, then ranked by a hybrid score. | [Hybrid retrieval](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/main/backend/app/services/retriever.py) |
+| A question the documents can't support should never reach the model | A relevance gate passes only when the top match clears the semantic threshold or a grounded candidate clears the lexical override; otherwise the API refuses. | [Gate and confidence](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/main/backend/app/services/confidence.py), [chat API](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/main/backend/app/api/chat.py) |
+| Generated text can drift from its sources | Claims are matched back to passages conservatively; statements without support are withheld rather than shown. | [Verification](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/main/backend/app/services/verification.py) |
+| Two policy versions can silently disagree | Passages are aligned across documents; added, removed and modified text and changed numeric values are reported with both sources. | [Comparison](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/main/backend/app/services/comparison.py) |
+| Public users must never see each other's data | Each account gets its own Chroma collection, document registry, evaluation directory, Groq client and answer cache. | [Tenant isolation](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/main/backend/app/core/tenant.py), [accounts](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/main/backend/app/core/accounts.py) |
+| "It works on my questions" is not evidence | The Evaluation Lab runs real retrieval, generation and verification against literal expected values and saves each run. | [Evaluation API](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/main/backend/app/api/lab.py), [CLI client](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/main/backend/evaluate.py) |
 
 Passwords use salted scrypt hashes; SQLite stores hashed eight-hour session tokens; public-session cookies are HttpOnly, SameSite=Lax and Secure in production. Google sign-in uses one-use cookie-bound state and PKCE. Groq keys stay in account-specific server memory, are never returned by the API, and must be reconnected after a restart.
 
@@ -111,6 +130,8 @@ flowchart TD
 
 | Gate | Recorded evidence |
 | :--- | :--- |
+| Backend suite (Dec 2026, workspace tools) | **56 tests passed** (sentence-transformers engine), including the new keyword search |
+| Frontend unit tests | **7 passed** (`npm test`): copy/export format, highlighting, recall, saved-conversation validation, document filter |
 | Backend suite (public-account update) | **53 tests passed with the ONNX engine**, including cross-account document, deletion, evaluation and key isolation, plus mocked Google callback/replay tests |
 | Earlier upgrade | **49 backend tests passed on each embedding engine**; MiniLM parity across engines within `1e-5` on three scenario texts |
 | Frontend | TypeScript production build passed; `npm audit` reported zero vulnerabilities at the time of testing |
@@ -129,6 +150,7 @@ This is a small regression scenario, not a general accuracy benchmark. Run the s
 
 - **Ephemeral hosting:** accounts, uploads, the document registry and evaluation records on Render Free can reset on restart or redeploy.
 - **Accounts:** email verification, password recovery and account linking are not implemented. Real Google sign-in still needs OAuth credentials and a live account test.
+- **Saved conversations:** the current chat is kept in this browser's local storage until *Reset chat* or *Sign out*; use a private window on shared computers.
 - **Credentials:** provider keys are never returned by the API or stored in browser storage, and there is no persistent encrypted key vault.
 - **Documents:** uploads have bounded reads and sanitized filenames. Content is treated as untrusted prompt material and never executed.
 - **Evidence limits:** passage matching is conservative and can withhold valid paraphrases. An evidence link shows where a statement came from; it does not prove the document is true.
@@ -204,7 +226,7 @@ Open [http://localhost:8000](http://localhost:8000). For an internet-facing depl
 <details>
 <summary><strong>Configuration reference</strong></summary>
 
-The full settings are in [`backend/app/core/config.py`](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/codex/evidence-policy-demo/backend/app/core/config.py). See the [Google and account setup guide](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/codex/evidence-policy-demo/docs/GOOGLE_SIGN_IN.md) and [implementation notes](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/codex/evidence-policy-demo/docs/IMPLEMENTATION.md).
+The full settings are in [`backend/app/core/config.py`](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/main/backend/app/core/config.py). See the [Google and account setup guide](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/main/docs/GOOGLE_SIGN_IN.md) and [implementation notes](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/main/docs/IMPLEMENTATION.md).
 
 | Variable | Purpose |
 | :--- | :--- |
@@ -289,7 +311,7 @@ python evaluate.py --url http://127.0.0.1:8000 --output evaluation-result.json
 ## Project map
 
 ```text
-Vericore/                          (codex/evidence-policy-demo)
+Vericore/
 ├── backend/
 │   ├── app/api/                   Auth, documents, chat, health, comparison, evaluation lab
 │   ├── app/core/                  Configuration, access control, accounts, tenant isolation
@@ -307,7 +329,7 @@ Vericore/                          (codex/evidence-policy-demo)
 
 **Lingraj Malipatil** · [GitHub @Lingu17](https://github.com/Lingu17) · [LinkedIn](https://www.linkedin.com/in/lingraj-malipatil-a2735a241/)
 
-This project demonstrates retrieval with an explicit refusal path, evidence-linked answers and per-account isolation. Start with [`retriever.py`](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/codex/evidence-policy-demo/backend/app/services/retriever.py) and [`verification.py`](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/codex/evidence-policy-demo/backend/app/services/verification.py).
+This project demonstrates retrieval with an explicit refusal path, evidence-linked answers and per-account isolation. Start with [`retriever.py`](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/main/backend/app/services/retriever.py) and [`verification.py`](https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence/blob/main/backend/app/services/verification.py).
 
 No `LICENSE` file is included yet, so no open-source license is granted.
 

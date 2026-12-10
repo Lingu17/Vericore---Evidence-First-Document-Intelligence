@@ -99,7 +99,8 @@ export function useDocuments() {
   };
 
   // Collect all suggested questions from active documents
-  const allSuggestedQuestions = documents.flatMap((d) => d.suggested_questions || []).slice(0, 6);
+  // Two versions of one policy suggest the same questions; show each once.
+  const allSuggestedQuestions = [...new Set(documents.flatMap((d) => d.suggested_questions || []))].slice(0, 6);
 
   return {
     documents,

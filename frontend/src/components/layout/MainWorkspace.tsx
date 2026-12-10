@@ -4,6 +4,7 @@ import { ChatArea } from '../chat/ChatArea';
 import { QueryInput } from '../chat/QueryInput';
 import { SuggestedQuestions } from '../chat/SuggestedQuestions';
 import { AlertCircle } from 'lucide-react';
+import { questionHistory } from '../../lib/chatTools';
 
 interface MainWorkspaceProps {
   messages: ChatMessage[];
@@ -60,6 +61,7 @@ export const MainWorkspace: React.FC<MainWorkspaceProps> = ({
         {/* Question Search Input */}
         <QueryInput
           onSend={onSendQuery}
+          history={questionHistory(messages)}
           isLoading={isQuerying}
           disabled={!hasDocuments}
           placeholder={

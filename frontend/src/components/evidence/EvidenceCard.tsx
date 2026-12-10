@@ -1,12 +1,16 @@
 import React from 'react';
 import { SourceEvidence } from '../../types';
 import { FileText, MapPin, Bookmark, Hash } from 'lucide-react';
+import { CopyButton } from '../common/CopyButton';
+import { citation, highlightParts } from '../../lib/chatTools';
 
 interface EvidenceCardProps {
   evidence: SourceEvidence;
+  /** Words from the question to highlight in the passage. */
+  terms?: string[];
 }
 
-export const EvidenceCard: React.FC<EvidenceCardProps> = ({ evidence }) => {
+export const EvidenceCard: React.FC<EvidenceCardProps> = ({ evidence, terms = [] }) => {
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card space-y-3.5">
       {/* Header Info */}
@@ -55,7 +59,19 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({ evidence }) => {
         </div>
 
         <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 leading-relaxed font-mono whitespace-pre-line selection:bg-brand-100 selection:text-brand-900">
-          {evidence.evidence}
+          {highlightParts(evidence.evidence, terms).map((part, i) =>
+            part.hit ? (
+              <mark key={i} className="bg-amber-100 text-slate-900 rounded-sm px-0.5">
+                {part.text}
+              </mark>
+            ) : (
+              <React.Fragment key={i}>{part.text}</React.Fragment>
+            ),
+          )}
+        </div>
+        <div className="flex flex-wrap gap-1 -ml-2">
+          <CopyButton label="Copy citation" text={() => citation(evidence)} />
+          <CopyButton label="Copy passage" text={() => `"${evidence.evidence.trim()}"\n— ${citation(evidence)}`} />
         </div>
       </div>
 

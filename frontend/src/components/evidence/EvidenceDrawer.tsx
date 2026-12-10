@@ -7,12 +7,14 @@ interface EvidenceDrawerProps {
   evidence: SourceEvidence | null;
   isOpen: boolean;
   onClose: () => void;
+  terms?: string[];
 }
 
 export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
   evidence,
   isOpen,
   onClose,
+  terms,
 }) => {
   if (!isOpen || !evidence) return null;
 
@@ -34,6 +36,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close evidence (Esc)"
             className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg"
           >
             <X className="w-5 h-5" />
@@ -41,7 +44,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50">
-          <EvidenceCard evidence={evidence} />
+          <EvidenceCard evidence={evidence} terms={terms} />
         </div>
       </div>
     </div>
