@@ -1,16 +1,28 @@
-cat >> .gitignore <<'EOF'
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Runtime data (vector store, uploads, logs)
+chroma_db/
+backend/chroma_db/
+backend/uploads/
+*.log
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+node_modules/
+
+# Secrets
 .env
 .env.*
 !.env.example
-
 backend/.env
-backend/chroma_db/
-backend/.venv/
-frontend/node_modules/
-__pycache__/
-*.pyc
-EOF__pycache__/
-*.pyc
-backend/chroma_db/
-frontend/dist/
-.env
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
